@@ -36,6 +36,41 @@
             ps.colorama
           ]);
 
+          # Custom package: simplechatbot
+          # A CLI chatbot using Microsoft's Phi-3-mini-4k-instruct model via Hugging Face Transformers.
+          # The repo has no pyproject.toml or setup.py, so we package it manually
+          # by wrapping the main script with its dependencies (torch, transformers) on PYTHONPATH.
+          simplechatbot = let
+            pythonWithDeps = pkgs.python3.withPackages (ps: [
+              ps.torch
+              ps.transformers
+            ]);
+          in pkgs.stdenv.mkDerivation {
+            pname = "simplechatbot";
+            version = "0-unstable-2025-03-08";
+
+            src = pkgs.fetchFromGitHub {
+              owner = "Swarup-Security";
+              repo = "Simplechatbot";
+              rev = "84a5c65b565eadb15fc5723caade9b154e060c12";
+              hash = "sha256-EyEJhPxCTQfMym9puaYV00Jv3zUpQe1bt4S+dnbqlfs=";
+            };
+
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+
+            installPhase = ''
+              mkdir -p $out/lib/simplechatbot $out/bin
+              cp -r . $out/lib/simplechatbot/
+              makeWrapper ${pythonWithDeps}/bin/python $out/bin/simplechatbot \
+                --add-flags "$out/lib/simplechatbot/simplechatbot.py"
+            '';
+
+            meta = {
+              description = "CLI chatbot using Microsoft Phi-3-mini-4k-instruct via Hugging Face Transformers";
+              homepage = "https://github.com/Swarup-Security/Simplechatbot";
+            };
+          };
+
           # Custom package: pyintruder CLI
           # A Python-based web fuzzing tool from GitHub.
           # The repo has no pyproject.toml or setup.py, so we package it manually

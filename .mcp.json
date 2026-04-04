@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "security-scanner": {
+      "command": "python",
+      "args": ["server.py"],
+      "cwd": "${workspaceFolder}"
+    }
+  }
+}
